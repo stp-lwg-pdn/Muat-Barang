@@ -37,6 +37,8 @@
   .btn:disabled{opacity:.5;cursor:not-allowed;}
   #btnSave{background:var(--accent);margin-top:4px;}
   #btnShare{background:#25D366;}
+  #btnPrinterMuat{background:#0F766E;}
+  #btnCetakPalet{background:#B45309;display:none;}
   #btnReset{background:#fff;color:var(--mute);border:1px solid var(--line);font-size:12.5px;padding:10px;}
   #msg{font-size:12.5px;margin-top:10px;min-height:16px;}
   #msg.ok{color:var(--good);font-weight:700;} #msg.bad{color:var(--bad);font-weight:700;}
@@ -67,16 +69,11 @@
   .topBtn.on{background:#F59E0B;color:#14181F;opacity:1;}
   .tab{display:none;}
   .tab.on{display:block;}
-  .loginBox{max-width:420px;margin:24px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center;}
-  .loginBox h2{font-size:18px;margin:0 0 14px;color:var(--accent);}
-  .loginBox input{max-width:260px;text-align:center;font-size:22px;letter-spacing:6px;width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;}
-  .loginBox .btn{max-width:260px;margin:10px auto 0;}
   .msgLine{font-size:12.5px;margin-top:8px;min-height:16px;}
 
   /* Terima */
   #T_area{display:none;}
   .tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:420px;margin:0 auto 14px;}
-  .tcard .field input{width:100%;}
   #T_infoBox{display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:11px 12px;margin-bottom:14px;font-size:12.5px;}
   #T_infoBox .r{display:flex;justify-content:space-between;padding:3px 0;gap:8px;}
   #T_infoBox .r span:last-child{font-weight:700;font-family:'Roboto Mono',monospace;text-align:right;}
@@ -85,7 +82,6 @@
   table.tt td input{width:90px;padding:7px;font-size:14px;border:1px solid var(--line);border-radius:6px;text-align:right;}
   table.tt td input:disabled{background:#F3F4F6;color:var(--mute);}
   .plus{color:var(--good);font-weight:700;} .minus{color:var(--bad);font-weight:700;}
-  #T_catatanBox{font-size:12.5px;color:#8a5a00;margin-top:8px;}
   #T_msg{font-size:12.5px;margin-top:10px;min-height:16px;}
   #T_msg.ok{color:var(--good);font-weight:700;} #T_msg.bad{color:var(--bad);font-weight:700;}
 
@@ -127,7 +123,7 @@
     <button class="topBtn" onclick="location.reload()">Keluar</button>
   </div>
 
-  <!-- ===================== MUAT BARANG ===================== -->
+  <!-- MUAT BARANG -->
   <section id="muat" class="tab">
     <div id="formCard">
       <div class="row2">
@@ -172,7 +168,9 @@
       <div class="field"><label>Nama Operator Muat</label><input type="text" id="fNamaMuat" placeholder="Nama operator muat"></div>
 
       <button id="btnSave" class="btn" onclick="muatSimpan()">Simpan</button>
+      <button id="btnCetakPalet" class="btn" onclick="cetakPaletSimpan()">🖨 Cetak Palet Ini</button>
       <button id="btnShare" class="btn" onclick="muatShareWa()" disabled>Share WA</button>
+      <button id="btnPrinterMuat" class="btn" onclick="pilihPrinter()">🔵 Pilih Printer Bluetooth</button>
       <button id="btnReset" class="btn" onclick="muatKosongkan()">Kosongkan Form</button>
       <div id="msg"></div>
     </div>
@@ -204,7 +202,7 @@
     </div>
   </section>
 
-  <!-- ===================== TERIMA BARANG ===================== -->
+  <!-- TERIMA BARANG -->
   <section id="terima" class="tab">
     <div class="tcard">
       <div style="font-size:12px;color:var(--mute);margin-bottom:8px">Scan barcode No. Kitir, isi qty yang diterima per palet, lalu simpan konfirmasi.</div>
@@ -227,7 +225,6 @@
         <thead id="T_thead"></thead>
         <tbody id="T_tabel"></tbody>
       </table>
-      <div id="T_catatanBox"></div>
       <div class="field" style="margin-top:14px">
         <label>Nama Penerima</label>
         <input type="text" id="T_fNama" placeholder="Nama penerima">
@@ -237,9 +234,8 @@
       <button class="btn" style="background:#25D366" onclick="T_terimaShareWa()">Share WA</button>
     </div>
   </section>
-</div>
 
-  <!-- ===================== STOK FG ===================== -->
+  <!-- STOK FG -->
   <section id="stokfg" class="tab">
     <div class="tcard">
       <button class="btn" onclick="sfMuat()">Muat Ulang</button>
@@ -253,8 +249,9 @@
       <div id="sfMsg" class="msgLine"></div>
     </div>
   </section>
+</div>
 
-<!-- MODAL SCAN (dipakai Muat & Terima) -->
+<!-- MODAL SCAN -->
 <div id="scanModal"><div id="scanBox">
   <div style="font-weight:800;text-align:center;margin-bottom:8px;">Scan Barcode</div>
   <div id="reader"></div>
@@ -273,7 +270,6 @@
 var WEBAPP_URL='https://script.google.com/macros/s/AKfycbx3XLtQoBBmgP-noSKNksJCG0UZcdMmf6rnaV2MmfPgEPvuvM_10YYjNvZ7A3scw15Ctg/exec';
 var KEY='', MENU_USER=[];
 
-/* ===== LOGIN PIN & TAB ===== */
 function apiGet(params){
   var q=new URLSearchParams(Object.assign({k:KEY}, params));
   return fetch(WEBAPP_URL+'?'+q.toString()).then(function(r){ return r.json(); });
@@ -291,7 +287,6 @@ function masuk(){
     document.getElementById('nav_terima').style.display=adaTerima?'':'none';
     document.getElementById('loginBox').style.display='none';
     document.getElementById('appBody').style.display='';
-    document.getElementById('subJudul').textContent='';
     document.getElementById('pin').value='';
     document.getElementById('login_msg').textContent='';
     tab(adaMuat?'muat':'terima');
@@ -307,21 +302,14 @@ function tab(id){
 }
 function tutupScanSemua(){ if(html5QrCode) muatTutupScan(); if(T_html5Qr) T_tutupScan(); document.getElementById('scanModal').style.display='none'; }
 
-/* ===================== MUAT BARANG (tidak diubah) ===================== */
-var muatItem=null;
-var muatLast=null;
-var html5QrCode=null;
-var paletSesi=[];
-var kitirAktif=null;
-var kitirItems=[];
+/* ===== MUAT BARANG ===== */
+var muatItem=null, muatLast=null, html5QrCode=null;
+var paletSesi=[], kitirAktif=null, kitirItems=[];
 var SESI_KEY='muatSesiKitir';
 
 function setMsg(t,c){ var m=document.getElementById('msg'); m.textContent=t; m.className=c||''; }
 function tanggalHariIni(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function jamSekarang(){
-  var n=new Date();
-  return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
-}
+function jamSekarang(){ var n=new Date(); return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0'); }
 function fmtTglIndo(iso){ var p=String(iso).split('-'); return p.length===3 ? p[2]+'-'+p[1]+'-'+p[0] : iso; }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -355,20 +343,14 @@ function muatPilih(it){
   document.getElementById('infoBox').style.display='block';
   setMsg('Palet dipilih. Atur Qty Muat, isi operator, lalu Simpan.','ok');
 }
-function muatPilihNull(){
-  muatItem=null;
-  document.getElementById('infoBox').style.display='none';
-}
+function muatPilihNull(){ muatItem=null; document.getElementById('infoBox').style.display='none'; }
 
 function muatBukaScan(){
   if(muatLast){ setMsg('Data sudah tersimpan. Tekan Kosongkan Form dulu.','bad'); return; }
   document.getElementById('scanModal').style.display='block';
   html5QrCode=new Html5Qrcode('reader');
-  html5QrCode.start(
-    {facingMode:'environment'},
-    {fps:10, qrbox:{width:280,height:120}},
-    function(decoded){ muatTutupScan(); muatCari(String(decoded).trim()); },
-    function(){}
+  html5QrCode.start({facingMode:'environment'}, {fps:10, qrbox:{width:280,height:120}},
+    function(decoded){ muatTutupScan(); muatCari(String(decoded).trim()); }, function(){}
   ).catch(function(e){
     document.getElementById('scanModal').style.display='none';
     setMsg('Kamera gagal dibuka: '+e,'bad');
@@ -376,10 +358,7 @@ function muatBukaScan(){
 }
 function muatTutupScan(){
   document.getElementById('scanModal').style.display='none';
-  if(html5QrCode){
-    html5QrCode.stop().then(function(){ html5QrCode.clear(); }).catch(function(){});
-    html5QrCode=null;
-  }
+  if(html5QrCode){ html5QrCode.stop().then(function(){ html5QrCode.clear(); }).catch(function(){}); html5QrCode=null; }
 }
 
 function muatKunci(on){
@@ -434,10 +413,11 @@ function muatSimpan(){
         muatLast.sisaSetelah=res.sisa;
         muatKunci(true);
         document.getElementById('btnShare').disabled=false;
+        document.getElementById('btnCetakPalet').style.display='block';
         paletSesi.push({palet:payload.palet, tf:payload.tf, produk:payload.namaProduk, qty:qty, tujuan:tujuan});
         kitirSimpanLokal();
         kitirRenderSesi();
-        setMsg('✅ Tersimpan. Sisa palet: '+res.sisa+'. Tekan Share WA, lalu Tambah Muatan atau Selesai Muat.','ok');
+        setMsg('✅ Tersimpan. Sisa palet: '+res.sisa+'. Tekan Cetak Palet Ini, Share WA, lalu Tambah Muatan atau Selesai Muat.','ok');
       } else {
         btn.disabled=false;
         setMsg('❌ Gagal: '+(res.error||'tidak diketahui'),'bad');
@@ -446,20 +426,17 @@ function muatSimpan(){
     .catch(function(e){ btn.disabled=false; setMsg('❌ Gagal: '+e.message,'bad'); });
 }
 
+function cetakPaletSimpan(){
+  if(!muatLast){ setMsg('Belum ada muatan tersimpan.','bad'); return; }
+  kirimKePrinter(muatLast.palet);
+}
+
 function muatPesan(){
   var tgl=document.getElementById('fTanggal').value||tanggalHariIni();
-  var teks="🚚 MUAT BARANG\n"+
-    "Tanggal: "+fmtTglIndo(tgl)+"\n"+
-    "Tujuan: "+(paletSesi.length?paletSesi[0].tujuan:'-')+"\n"+
-    "----------------------\n";
+  var teks="🚚 MUAT BARANG\n"+"Tanggal: "+fmtTglIndo(tgl)+"\n"+"Tujuan: "+(paletSesi.length?paletSesi[0].tujuan:'-')+"\n"+"----------------------\n";
   var totalQty=0;
-  paletSesi.forEach(function(p,i){
-    totalQty+=Number(p.qty)||0;
-    teks+=(i+1)+". "+p.palet+" | "+p.produk+" | Qty "+p.qty+"\n";
-  });
-  teks+="----------------------\n"+
-    "Jumlah muatan: "+paletSesi.length+"\n"+
-    "Total qty: "+totalQty+"\n";
+  paletSesi.forEach(function(p,i){ totalQty+=Number(p.qty)||0; teks+=(i+1)+". "+p.palet+" | "+p.produk+" | Qty "+p.qty+"\n"; });
+  teks+="----------------------\n"+"Jumlah muatan: "+paletSesi.length+"\n"+"Total qty: "+totalQty+"\n";
   if(muatLast && muatLast.namaMuat) teks+="Operator Muat: "+muatLast.namaMuat+"\n";
   return teks;
 }
@@ -470,18 +447,10 @@ function muatShareWa(){
 
 function kitirPesan(){
   var tujuan=(kitirItems[0]&&kitirItems[0].tujuan)||(paletSesi.length?paletSesi[0].tujuan:'-');
-  var teks="🚚 KITIR MUAT\n"+
-    "No. Kitir: "+kitirAktif+"\n"+
-    "Tujuan: "+tujuan+"\n"+
-    "----------------------\n";
+  var teks="🚚 KITIR MUAT\n"+"No. Kitir: "+kitirAktif+"\n"+"Tujuan: "+tujuan+"\n"+"----------------------\n";
   var totalQty=0;
-  kitirItems.forEach(function(it,i){
-    totalQty+=Number(it.qty)||0;
-    teks+=(i+1)+". "+it.palet+" | "+it.produk+" | Qty "+it.qty+"\n";
-  });
-  teks+="----------------------\n"+
-    "Jumlah muatan: "+kitirItems.length+"\n"+
-    "Total qty: "+totalQty+"\n";
+  kitirItems.forEach(function(it,i){ totalQty+=Number(it.qty)||0; teks+=(i+1)+". "+it.palet+" | "+it.produk+" | Qty "+it.qty+"\n"; });
+  teks+="----------------------\n"+"Jumlah muatan: "+kitirItems.length+"\n"+"Total qty: "+totalQty+"\n";
   return teks;
 }
 function kitirShareWa(){
@@ -496,6 +465,7 @@ function muatKosongkan(){
   document.getElementById('fTanggal').value=tanggalHariIni();
   document.getElementById('scanInfo').textContent='';
   document.getElementById('btnShare').disabled=true;
+  document.getElementById('btnCetakPalet').style.display='none';
   muatKunci(false);
   document.getElementById('btnSave').disabled=false;
   setMsg('Form dikosongkan. Scan palet untuk input berikutnya.','ok');
@@ -563,7 +533,6 @@ function kitirTambahMuatan(){
 async function kitirSelesaiMuat(){
   if(kitirAktif){ setMsg('Kitir sudah dibuat. Cetak atau mulai sesi baru.','bad'); return; }
   if(!paletSesi.length){ setMsg('Belum ada muatan di sesi ini.','bad'); return; }
-
   var tgl=document.getElementById('fTanggal').value||tanggalHariIni();
   var uniqPalet=[];
   paletSesi.forEach(function(p){ if(uniqPalet.indexOf(p.palet)===-1) uniqPalet.push(p.palet); });
@@ -580,12 +549,10 @@ async function kitirSelesaiMuat(){
     document.getElementById('btnSelesai').disabled=false;
     setMsg('Gagal membuat kitir: '+e.message,'bad'); return;
   }
-
   if(!r.ok){
     document.getElementById('btnSelesai').disabled=false;
     setMsg('❌ '+r.error,'bad'); return;
   }
-
   kitirAktif=r.kitir;
   kitirTampilRincian(r.kitir, r.items);
   document.getElementById('sesiTabel').innerHTML='';
@@ -610,7 +577,6 @@ async function kitirCariLama(){
   var kode=document.getElementById('fKitirCari').value.trim().toUpperCase();
   if(!kode){ setMsg('Ketik No. Kitir dulu.','bad'); return; }
   if(kitirAktif){ setMsg('Selesaikan atau mulai sesi baru dulu sebelum mencari kitir lama.','bad'); return; }
-
   setMsg('Mencari '+kode+'...','');
   try{
     var res=await fetch(WEBAPP_URL+'?action=kitirCari&k='+encodeURIComponent(KEY)+'&kitir='+encodeURIComponent(kode));
@@ -624,9 +590,19 @@ async function kitirCariLama(){
   }catch(e){ setMsg('Gagal mencari: '+e.message,'bad'); }
 }
 
-/* ===== PRINT BLUETOOTH (tidak diubah) ===== */
-var printerDevice = null;
-var printerCharacteristic = null;
+function kitirSesiBaru(){
+  if(!kitirAktif && !paletSesi.length) return;
+  if(!confirm('Mulai sesi baru? Daftar muatan dan kitir ini akan dikosongkan.')) return;
+  paletSesi=[]; kitirAktif=null; kitirItems=[];
+  try{ localStorage.removeItem(SESI_KEY); }catch(e){}
+  document.getElementById('pKitir').textContent='';
+  document.getElementById('rincianKitir').innerHTML='';
+  kitirRenderSesi();
+  setMsg('Sesi baru dimulai. Lanjut muat palet berikutnya.','ok');
+}
+
+/* ===== PRINT BLUETOOTH ===== */
+var printerDevice=null, printerCharacteristic=null;
 
 async function pilihPrinter(){
   if(!navigator.bluetooth){
@@ -635,47 +611,47 @@ async function pilihPrinter(){
   }
   try{
     setMsg('Mencari printer...','');
-    printerDevice = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true,
-      optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb']
+    printerDevice=await navigator.bluetooth.requestDevice({
+      acceptAllDevices:true,
+      optionalServices:['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb']
     });
-    var server = await printerDevice.gatt.connect();
-    var services = await server.getPrimaryServices();
-    printerCharacteristic = null;
+    var server=await printerDevice.gatt.connect();
+    var services=await server.getPrimaryServices();
+    printerCharacteristic=null;
     for(var s of services){
-      var chars = await s.getCharacteristics();
+      var chars=await s.getCharacteristics();
       for(var c of chars){
-        if(c.properties.write || c.properties.writeWithoutResponse){ printerCharacteristic = c; break; }
+        if(c.properties.write || c.properties.writeWithoutResponse){ printerCharacteristic=c; break; }
       }
       if(printerCharacteristic) break;
     }
     if(!printerCharacteristic) throw new Error('Characteristic print tidak ketemu di printer ini');
     printerDevice.addEventListener('gattserverdisconnected', function(){ printerCharacteristic=null; });
-    setMsg('Printer tersambung: ' + printerDevice.name,'ok');
+    setMsg('Printer tersambung: '+printerDevice.name,'ok');
   }catch(e){
-    setMsg('Gagal pilih printer: ' + e.message,'bad');
+    setMsg('Gagal pilih printer: '+e.message,'bad');
   }
 }
 
 async function autoSambungPrinter(){
   try{
     if(!navigator.bluetooth || !navigator.bluetooth.getDevices) return false;
-    var devices = await navigator.bluetooth.getDevices();
+    var devices=await navigator.bluetooth.getDevices();
     if(!devices.length) return false;
-    printerDevice = devices[0];
-    var server = await printerDevice.gatt.connect();
-    var services = await server.getPrimaryServices();
-    printerCharacteristic = null;
+    printerDevice=devices[0];
+    var server=await printerDevice.gatt.connect();
+    var services=await server.getPrimaryServices();
+    printerCharacteristic=null;
     for(var s of services){
-      var chars = await s.getCharacteristics();
+      var chars=await s.getCharacteristics();
       for(var c of chars){
-        if(c.properties.write || c.properties.writeWithoutResponse){ printerCharacteristic = c; break; }
+        if(c.properties.write || c.properties.writeWithoutResponse){ printerCharacteristic=c; break; }
       }
       if(printerCharacteristic) break;
     }
     if(printerCharacteristic){
       printerDevice.addEventListener('gattserverdisconnected', function(){ printerCharacteristic=null; });
-      setMsg('Printer otomatis tersambung: ' + printerDevice.name,'ok');
+      setMsg('Printer otomatis tersambung: '+printerDevice.name,'ok');
       return true;
     }
   }catch(e){}
@@ -683,52 +659,47 @@ async function autoSambungPrinter(){
 }
 
 function buildPrintBytes(kitir){
-  var enc = new TextEncoder();
-  var parts = [];
+  var enc=new TextEncoder();
+  var parts=[];
   function raw(){ parts.push(new Uint8Array(Array.prototype.slice.call(arguments))); }
   function txt(s){ parts.push(enc.encode(s)); }
-  var cs = String(kitir).trim();
+  var cs=String(kitir).trim();
 
   raw(0x1B,0x40);
   raw(0x1B,0x61,0x01);
   raw(0x1D,0x68,50);
   raw(0x1D,0x77,2);
   raw(0x1D,0x48,0);
-  raw(0x1D,0x6B,0x49, cs.length + 2);
-  txt('{B');
-  txt(cs);
-  raw(0x00);
-  txt('\n');
-
+  raw(0x1D,0x6B,0x49, cs.length+2);
+  txt('{B'); txt(cs); raw(0x00); txt('\n');
   raw(0x1B,0x45,1);
   raw(0x1D,0x21,0x01);
-  txt(cs + '\n');
+  txt(cs+'\n');
   raw(0x1D,0x21,0x00);
   raw(0x1B,0x45,0);
   raw(0x1B,0x61,0x00);
   txt('\n\n\n\n');
 
-  var len = 0;
-  parts.forEach(function(p){ len += p.length; });
-  var out = new Uint8Array(len);
-  var pos = 0;
-  parts.forEach(function(p){ out.set(p, pos); pos += p.length; });
+  var len=0; parts.forEach(function(p){ len+=p.length; });
+  var out=new Uint8Array(len), pos=0;
+  parts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
   return out;
 }
+
 async function kirimKePrinter(kitir){
   if(!printerCharacteristic){ await autoSambungPrinter(); }
   if(printerCharacteristic && printerDevice && printerDevice.gatt.connected){
     try{
-      var bytes = buildPrintBytes(kitir);
+      var bytes=buildPrintBytes(kitir);
       for(var i=0;i<bytes.length;i+=20){
-        await printerCharacteristic.writeValueWithoutResponse(bytes.slice(i, i+20));
-        await new Promise(function(r){ setTimeout(r, 30); });
+        await printerCharacteristic.writeValueWithoutResponse(bytes.slice(i,i+20));
+        await new Promise(function(r){ setTimeout(r,30); });
       }
       setMsg('Terkirim ke printer.','ok');
       return;
     }catch(e){
-      setMsg('Gagal print: ' + e.message + ' - Pilih printer lagi.','bad');
-      printerCharacteristic = null;
+      setMsg('Gagal print: '+e.message+' - Pilih printer lagi.','bad');
+      printerCharacteristic=null;
       return;
     }
   }
@@ -752,23 +723,8 @@ function kitirCetak(){
   kirimKePrinter(kitirAktif);
 }
 
-function kitirSesiBaru(){
-  if(!kitirAktif && !paletSesi.length) return;
-  if(!confirm('Mulai sesi baru? Daftar muatan dan kitir ini akan dikosongkan.')) return;
-  paletSesi=[];
-  kitirAktif=null;
-  kitirItems=[];
-  try{ localStorage.removeItem(SESI_KEY); }catch(e){}
-  document.getElementById('pKitir').textContent='';
-  document.getElementById('rincianKitir').innerHTML='';
-  kitirRenderSesi();
-  setMsg('Sesi baru dimulai. Lanjut muat palet berikutnya.','ok');
-}
-
-/* ===================== TERIMA BARANG (fungsi diberi awalan T_) ===================== */
-var T_kitirAktif=null;
-var T_itemsAktif=[];
-var T_html5Qr=null;
+/* ===== TERIMA BARANG ===== */
+var T_kitirAktif=null, T_itemsAktif=[], T_html5Qr=null;
 
 function T_setMsg(t,c){ var m=document.getElementById('T_msg'); m.textContent=t; m.className=c||''; }
 function T_jamSekarang(){ var n=new Date(); return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); }
@@ -777,7 +733,6 @@ function T_cariKitir(kode){
   kode=String(kode||'').trim().toUpperCase();
   if(!kode){ T_setMsg('No. Kitir kosong','bad'); return; }
   T_setMsg('Mencari '+kode+'...','');
-  document.getElementById('T_scanInfo').textContent='No. Kitir: '+kode;
   apiGet({action:'kitirCari', kitir:kode}).then(function(res){
     if(res&&res.ok){ T_tampilKitir(res); }
     else {
@@ -840,11 +795,9 @@ function T_simpanTerima(){
   if(!nama){ T_setMsg('Nama penerima belum diisi','bad'); return; }
   var items=T_itemsAktif.map(function(it){ return {row:it.row, terima:document.getElementById('T_in_'+it.row).value}; });
   if(items.some(function(x){ return x.terima===''; })){ T_setMsg('Isi qty diterima untuk semua palet','bad'); return; }
-
   var payload={_app:'kitirterima', kitir:T_kitirAktif, tanggal:tanggalHariIni(), jam:T_jamSekarang(), nama:nama, items:items};
   var btn=document.getElementById('T_btnSimpan');
   btn.disabled=true; T_setMsg('Menyimpan...','');
-
   fetch(WEBAPP_URL+'?action=save&k='+encodeURIComponent(KEY)+'&payload='+encodeURIComponent(JSON.stringify(payload)))
     .then(function(r){ return r.text(); })
     .then(function(t){
@@ -864,7 +817,6 @@ function T_simpanTerima(){
 function T_kosongkan(){
   T_kitirAktif=null; T_itemsAktif=[];
   document.getElementById('T_fKitir').value='';
-  document.getElementById('T_scanInfo').textContent='';
   document.getElementById('T_area').style.display='none';
   document.getElementById('T_btnSimpan').disabled=false;
   T_setMsg('Siap untuk kitir berikutnya.','ok');
@@ -873,15 +825,12 @@ function T_kosongkan(){
 function T_bukaScan(){
   document.getElementById('scanModal').style.display='block';
   T_html5Qr=new Html5Qrcode('reader');
-  T_html5Qr.start(
-    {facingMode:'environment'},
-    {fps:10, qrbox:{width:280,height:120}},
+  T_html5Qr.start({facingMode:'environment'}, {fps:10, qrbox:{width:280,height:120}},
     function(decoded){
       T_tutupScan();
       document.getElementById('T_fKitir').value=String(decoded).trim();
       T_cariKitir(decoded);
-    },
-    function(){}
+    }, function(){}
   ).catch(function(e){
     document.getElementById('scanModal').style.display='none';
     T_setMsg('Kamera gagal dibuka: '+e,'bad');
@@ -889,27 +838,21 @@ function T_bukaScan(){
 }
 function T_tutupScan(){
   document.getElementById('scanModal').style.display='none';
-  if(T_html5Qr){
-    T_html5Qr.stop().then(function(){ T_html5Qr.clear(); }).catch(function(){});
-    T_html5Qr=null;
-  }
+  if(T_html5Qr){ T_html5Qr.stop().then(function(){ T_html5Qr.clear(); }).catch(function(){}); T_html5Qr=null; }
 }
 
 function T_terimaShareWa(){
   var it=T_itemsAktif;
   if(!it.length){ T_setMsg('Belum ada data kitir.','bad'); return; }
-  var teks='📦 TERIMA BARANG\n'+
-    'No. Kitir: '+T_kitirAktif+'\n'+
-    'Tujuan: '+(it[0].tujuan||'-')+'\n';
+  var teks='📦 TERIMA BARANG\n'+'No. Kitir: '+T_kitirAktif+'\n'+'Tujuan: '+(it[0].tujuan||'-')+'\n';
   it.forEach(function(x){
     var sel=Number(x.selisih)||0;
-    var selTxt=(sel>0?'+':'')+sel;
-    teks+='- '+x.palet+' | '+x.produk+' | Muat '+x.muatAwal+' | Terima '+x.qty+' | Selisih '+selTxt+' | '+x.status+'\n';
+    teks+='- '+x.palet+' | '+x.produk+' | Muat '+x.muatAwal+' | Terima '+x.qty+' | Selisih '+(sel>0?'+':'')+sel+' | '+x.status+'\n';
   });
   window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank');
 }
 
-/* ===================== STOK FG ===================== */
+/* ===== STOK FG ===== */
 var sfData=null;
 function sfFmt(n){ return Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:2}); }
 function sfMsg(t,c){ var m=document.getElementById('sfMsg'); m.textContent=t; m.className=c||'msgLine'; }
@@ -931,20 +874,17 @@ function sfMuat(){
     })
     .catch(function(e){ sfMsg('❌ Gagal: '+e.message,'bad'); });
 }
-
 function sfShareWa(){
   if(!sfData||!sfData.items.length){ sfMsg('Muat data dulu','bad'); return; }
-  var t='📦 STOK FG\n'+
-    sfData.hari+', '+sfData.tanggal+' '+sfData.jam+'\n'+
-    '----------------------\n';
-  sfData.items.forEach(function(it){
-    t+=it.nama+' : '+sfFmt(it.saldo)+'\n';
-  });
-  t+='----------------------\n'+
-    'Total : '+sfFmt(sfData.total);
+  var t='📦 STOK FG\n'+sfData.hari+', '+sfData.tanggal+' '+sfData.jam+'\n----------------------\n';
+  sfData.items.forEach(function(it){ t+=it.nama+' : '+sfFmt(it.saldo)+'\n'; });
+  t+='----------------------\nTotal : '+sfFmt(sfData.total);
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
 
+/* ===== PEMULIHAN SESI ===== */
+kitirMuatLokal();
+kitirRenderSesi();
 </script>
 </body>
-</html><div class="topMenu">
+</html>
