@@ -37,6 +37,8 @@
   .btn:disabled{opacity:.5;cursor:not-allowed;}
   #btnSave{background:var(--accent);margin-top:4px;}
   #btnShare{background:#25D366;}
+  <button id="btnPrinterMuat" class="btn" style="background:#0F766E" onclick="pilihPrinter()">🔵 Pilih Printer Bluetooth</button>
+  <button id="btnCetakPalet" class="btn" style="background:#B45309;display:none" onclick="cetakPaletSimpan()">🖨️ Cetak Palet Ini</button>
   #btnReset{background:#fff;color:var(--mute);border:1px solid var(--line);font-size:12.5px;padding:10px;}
   #msg{font-size:12.5px;margin-top:10px;min-height:16px;}
   #msg.ok{color:var(--good);font-weight:700;} #msg.bad{color:var(--bad);font-weight:700;}
@@ -433,6 +435,7 @@ function muatSimpan(){
         muatLast=payload;
         muatLast.sisaSetelah=res.sisa;
         muatKunci(true);
+        document.getElementById('btnCetakPalet').style.display='block';
         document.getElementById('btnShare').disabled=false;
         paletSesi.push({palet:payload.palet, tf:payload.tf, produk:payload.namaProduk, qty:qty, tujuan:tujuan});
         kitirSimpanLokal();
@@ -498,6 +501,7 @@ function muatKosongkan(){
   document.getElementById('btnShare').disabled=true;
   muatKunci(false);
   document.getElementById('btnSave').disabled=false;
+  document.getElementById('btnCetakPalet').style.display='none';
   setMsg('Form dikosongkan. Scan palet untuk input berikutnya.','ok');
 }
 
@@ -943,6 +947,10 @@ function sfShareWa(){
   t+='----------------------\n'+
     'Total : '+sfFmt(sfData.total);
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+  function cetakPaletSimpan(){
+  if(!muatLast){ setMsg('Belum ada muatan tersimpan.','bad'); return; }
+  kirimKePrinter(muatLast.palet);
 }
 kitirMuatLokal();
 kitirRenderSesi();
