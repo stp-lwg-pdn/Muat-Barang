@@ -37,8 +37,6 @@
   .btn:disabled{opacity:.5;cursor:not-allowed;}
   #btnSave{background:var(--accent);margin-top:4px;}
   #btnShare{background:#25D366;}
-  <button id="btnPrinterMuat" class="btn" style="background:#0F766E" onclick="pilihPrinter()">🔵 Pilih Printer Bluetooth</button>
-  <button id="btnCetakPalet" class="btn" style="background:#B45309;display:none" onclick="cetakPaletSimpan()">🖨️ Cetak Palet Ini</button>
   #btnReset{background:#fff;color:var(--mute);border:1px solid var(--line);font-size:12.5px;padding:10px;}
   #msg{font-size:12.5px;margin-top:10px;min-height:16px;}
   #msg.ok{color:var(--good);font-weight:700;} #msg.bad{color:var(--bad);font-weight:700;}
@@ -175,6 +173,8 @@
 
       <button id="btnSave" class="btn" onclick="muatSimpan()">Simpan</button>
       <button id="btnShare" class="btn" onclick="muatShareWa()" disabled>Share WA</button>
+      <button id="btnCetakPalet" class="btn" style="background:#B45309;display:none" onclick="cetakPaletSimpan()">🖨 Cetak Palet Ini</button>
+      <button id="btnPrinterMuat" class="btn" style="background:#0F766E" onclick="pilihPrinter()">🔵 Pilih Printer Bluetooth</button>
       <button id="btnReset" class="btn" onclick="muatKosongkan()">Kosongkan Form</button>
       <div id="msg"></div>
     </div>
@@ -239,7 +239,6 @@
       <button class="btn" style="background:#25D366" onclick="T_terimaShareWa()">Share WA</button>
     </div>
   </section>
-</div>
 
   <!-- ===================== STOK FG ===================== -->
   <section id="stokfg" class="tab">
@@ -255,6 +254,7 @@
       <div id="sfMsg" class="msgLine"></div>
     </div>
   </section>
+</div>
 
 <!-- MODAL SCAN (dipakai Muat & Terima) -->
 <div id="scanModal"><div id="scanBox">
@@ -309,7 +309,7 @@ function tab(id){
 }
 function tutupScanSemua(){ if(html5QrCode) muatTutupScan(); if(T_html5Qr) T_tutupScan(); document.getElementById('scanModal').style.display='none'; }
 
-/* ===================== MUAT BARANG (tidak diubah) ===================== */
+/* ===================== MUAT BARANG ===================== */
 var muatItem=null;
 var muatLast=null;
 var html5QrCode=null;
@@ -435,18 +435,23 @@ function muatSimpan(){
         muatLast=payload;
         muatLast.sisaSetelah=res.sisa;
         muatKunci(true);
-        document.getElementById('btnCetakPalet').style.display='block';
         document.getElementById('btnShare').disabled=false;
+        document.getElementById('btnCetakPalet').style.display='block';
         paletSesi.push({palet:payload.palet, tf:payload.tf, produk:payload.namaProduk, qty:qty, tujuan:tujuan});
         kitirSimpanLokal();
         kitirRenderSesi();
-        setMsg('✅ Tersimpan. Sisa palet: '+res.sisa+'. Tekan Share WA, lalu Tambah Muatan atau Selesai Muat.','ok');
+        setMsg('✅ Tersimpan. Sisa palet: '+res.sisa+'. Tekan Cetak Palet Ini, Share WA, lalu Tambah Muatan atau Selesai Muat.','ok');
       } else {
         btn.disabled=false;
         setMsg('❌ Gagal: '+(res.error||'tidak diketahui'),'bad');
       }
     })
     .catch(function(e){ btn.disabled=false; setMsg('❌ Gagal: '+e.message,'bad'); });
+}
+
+function cetakPaletSimpan(){
+  if(!muatLast){ setMsg('Belum ada muatan tersimpan.','bad'); return; }
+  kirimKePrinter(muatLast.palet);
 }
 
 function muatPesan(){
@@ -499,9 +504,9 @@ function muatKosongkan(){
   document.getElementById('fTanggal').value=tanggalHariIni();
   document.getElementById('scanInfo').textContent='';
   document.getElementById('btnShare').disabled=true;
+  document.getElementById('btnCetakPalet').style.display='none';
   muatKunci(false);
   document.getElementById('btnSave').disabled=false;
-  document.getElementById('btnCetakPalet').style.display='none';
   setMsg('Form dikosongkan. Scan palet untuk input berikutnya.','ok');
 }
 
@@ -628,7 +633,7 @@ async function kitirCariLama(){
   }catch(e){ setMsg('Gagal mencari: '+e.message,'bad'); }
 }
 
-/* ===== PRINT BLUETOOTH (tidak diubah) ===== */
+/* ===== PRINT BLUETOOTH ===== */
 var printerDevice = null;
 var printerCharacteristic = null;
 
@@ -769,7 +774,7 @@ function kitirSesiBaru(){
   setMsg('Sesi baru dimulai. Lanjut muat palet berikutnya.','ok');
 }
 
-/* ===================== TERIMA BARANG (fungsi diberi awalan T_) ===================== */
+/* ===================== TERIMA BARANG ===================== */
 var T_kitirAktif=null;
 var T_itemsAktif=[];
 var T_html5Qr=null;
@@ -948,12 +953,10 @@ function sfShareWa(){
     'Total : '+sfFmt(sfData.total);
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
-  function cetakPaletSimpan(){
-  if(!muatLast){ setMsg('Belum ada muatan tersimpan.','bad'); return; }
-  kirimKePrinter(muatLast.palet);
-}
+
+/* ===== PEMULIHAN SESI (agar tombol kitir tampil lagi setelah reload) ===== */
 kitirMuatLokal();
 kitirRenderSesi();
 </script>
 </body>
-</html><div class="topMenu">
+</html>
