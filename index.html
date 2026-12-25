@@ -847,7 +847,8 @@ function T_terimaShareWa(){
   var teks='📦 TERIMA BARANG\n'+'No. Kitir: '+T_kitirAktif+'\n'+'Tujuan: '+(it[0].tujuan||'-')+'\n';
   it.forEach(function(x){
     var sel=Number(x.selisih)||0;
-    teks+='- '+x.palet+' | '+x.produk+' | Muat '+x.muatAwal+' | Terima '+x.qty+' | Selisih '+(sel>0?'+':'')+sel+' | '+x.status+'\n';
+    var selTxt=(sel>0?'+':'')+sel;
+    teks+='- '+x.palet+' | '+x.produk+' | Muat '+x.muatAwal+' | Terima '+x.terima+' | Selisih '+selTxt+'\n';
   });
   window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank');
 }
