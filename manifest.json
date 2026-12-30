@@ -1,6 +1,6 @@
 {
-  "name": "Muat Barang STP",
-  "short_name": "Muat Barang",
+  "name": "BM Pandaan",
+  "short_name": "BM Pandaan",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
